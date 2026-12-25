@@ -6,34 +6,14 @@
 <title>Love You LEELA ♥</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#08020a;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:Arial,sans-serif}
-.glow{position:fixed;width:85vmin;height:85vmin;background:radial-gradient(circle,rgba(255,45,150,.45),transparent 65%);filter:blur(35px);animation:pulse 3s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.15);opacity:1}}
-.stage{position:relative;width:min(92vw,430px);height:min(78vh,640px);animation:sway 4s ease-in-out infinite;transform-origin:50% 0%}
+body{background:#050105;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:monospace}
+.poster{animation:sway 4s ease-in-out infinite;transform-origin:50% 0%}
 @keyframes sway{0%,100%{transform:rotate(-1deg) translateX(-5px)}50%{transform:rotate(1deg) translateX(5px)}}
-.stage img{
-  position:absolute;inset:0;width:100%;height:100%;
-  object-fit:cover;object-position:center top;
-  border-radius:22px;
-  border:2px solid rgba(255,120,195,.8);
-  box-shadow:0 0 18px #ff2d96,0 0 45px rgba(255,45,150,.55);
-  opacity:0;
-  animation:slideshow 20s linear infinite;
-}
-.stage img:nth-child(1){animation-delay:0s}
-.stage img:nth-child(2){animation-delay:4s}
-.stage img:nth-child(3){animation-delay:8s}
-.stage img:nth-child(4){animation-delay:12s}
-.stage img:nth-child(5){animation-delay:16s}
-@keyframes slideshow{
-  0%{opacity:0;transform:translateY(-70px) scale(.96)}
-  4%{opacity:1;transform:translateY(0) scale(1)}
-  18%{opacity:1;transform:scale(1.04)}
-  22%,100%{opacity:0;transform:scale(1.07)}
-}
-.message{margin-top:18px;font-size:clamp(26px,7vw,46px);font-weight:800;color:#ff78c4;text-shadow:0 0 10px #ff2d96,0 0 30px #ff2d96;animation:pulseText 1.6s ease-in-out infinite;z-index:2}
-@keyframes pulseText{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.heart{position:fixed;bottom:-40px;color:#ff5cae;text-shadow:0 0 12px #ff2d96;animation:floatUp linear infinite;z-index:3}
+#art{font-size:clamp(6px,1.85vw,13px);line-height:1.02;white-space:pre;animation:reveal 3s steps(43) both}
+@keyframes reveal{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.message{margin-top:14px;font-family:Arial,sans-serif;font-size:clamp(24px,6vw,44px);font-weight:800;color:#ff78c4;text-shadow:0 0 10px #ff2d96,0 0 28px #ff2d96;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.heart{position:fixed;bottom:-40px;color:#ff5cae;text-shadow:0 0 12px #ff2d96;animation:floatUp linear infinite;z-index:2}
 .heart:nth-child(1){left:8%;font-size:22px;animation-duration:6s}
 .heart:nth-child(2){left:20%;font-size:16px;animation-duration:8s;animation-delay:1s}
 .heart:nth-child(3){left:82%;font-size:26px;animation-duration:7s;animation-delay:.5s}
@@ -44,18 +24,109 @@ body{background:#08020a;min-height:100vh;display:flex;flex-direction:column;alig
 </style>
 </head>
 <body>
-<div class="glow"></div>
 <span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span>
 <span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span>
-
-<div class="stage">
-  <img src="1.jpg" alt="LEELA 1">
-  <img src="2.jpg" alt="LEELA 2">
-  <img src="3.jpg" alt="LEELA 3">
-  <img src="4.jpg" alt="LEELA 4">
-  <img src="5.jpg" alt="LEELA 5">
-</div>
-
+<div class="poster"><div id="art"></div></div>
 <div class="message">Love You LEELA ♥</div>
+<script>
+const ART=`                  ⢀⣀⢀⣤⣤⣀⡀
+               ⣠⣤⣣⣴⣶⣾⣿⣿⣿⣿⣷⣤⡂
+            ⣤⣴⣶⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣄
+        ⣀⣠⣤⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⡀
+       ⢲⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⡀
+       ⣽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦
+       ⠙⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆
+       ⣼⣿⣿⡿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡄  ⢀⣄⡀
+       ⠉⠉  ⠈⠛⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⢟⣛⠛⣿⣿⣿⣿⣿⣿⡄ ⢻⡙⣧
+       ⢀⡠⠤⡀ ⠘⢿⣿⣿⡿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢫⣤ ⢈⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⡌⣿⣿⣿
+       ⠿⠳⠗ ⣠⣤⣤⣈⡙⢦⡈⠹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣾⣿⣿⡆
+       ⠈⠁ ⠈⠿⠿⠿⠟⣛⠲⠶⣄⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧
+          ⢀⣀ ⠈⠉⣻⣿⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿
+       ⢠⡀⢀⣤⣽⣶⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠇
+       ⣿⣿⣿⣿⣷⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢻⣷
+       ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⢟⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆
+       ⠹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣿⡿⠛⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇
+ ⣀⣀⣀⣀⣀⣀⡴⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⣿⣿⣟⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⢀⠈⢙⢿⠃⣠⠈⣆⠈⠛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠠
+ ⠘⢻⡉⠳⠛⣲⠈⢳⡀⠈⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡽⠛⠻⣭⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⡀⡿⠌⠁⡀ ⣀⡀ ⠙⠶ ⢹⣿⣿⣿⣿⣿⣿⣿⣿⡿⠛⢭⣥⣖⣯⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣀⣀⡀
+⡧  ⠁ ⠐ ⠁      ⠹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣤⡀
+⠁ ⠔ ⠘          ⠈⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⡄⠆⣄⣦⣤⣞  ⢀⡀
+                  ⠙⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣛⣫⣟⣷⣾⣿⣛⣿⣥⣭⣭⣭⣤⣐⣒⣒⣢⣖⣬⣴⣦⣄
+ ⡄                ⢠⡄ ⠙⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣻⠿⠿⣿⣛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣄⡀
+⠔ ⠐⠂              ⢸⡁  ⢠⣤⣩⣘⣛⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣍⠻⣿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣤⡀⢀
+⠐⠖⠛          ⣀⣀ ⣀⣴⡏⠁⢠⣸⡦⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣛⣛⣿⣿⡿⢾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣤⣿⣿⣶⣶⣯⣥⣀⣤⣶⣶⣾⣿⣿⣿⣿⣿⣯⣴⣶⣾⣷⢰⣿⣦⡹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣾⣯⣿⡿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⡛⠛⠻⢸⣿⢫⣿⣯⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣜⣿⣸⣿⡟⣭⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⢯⣿⣿⡿⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⢿⣿⣿⣿⣗⣿⣽⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣾⣷⣾⣿⣽⣿⣭⣍⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣿⣭⣯⡽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿`.split("\n");
+const SHADES=`0000000000000000003323343
+0000000000000003334445665443
+0000000000003345555557888765444
+0000000033334456667788999988766543
+0000000334455667788889aaaaa998776543
+000000034455667767899aaaaa976555555643
+000000033456677878999987643345678776664
+000000034455567889aaa876554555555677776400354
+0000000430023356788aaa97655445655568998640444
+00000002322033334579bba9864330447689999863576
+000000033303454333469aa9997666677999aaa9965784
+0000000220234565533369aa99aaa9988999aaaa988676
+000000000033054755334799aaaaaa99899aaaaaa97996
+00000003323333456654357899aaaaaaabbbaaaaa99bc6
+0000000334455556665434679aa99999abbcbbbbaa98b
+000000034455666666643357aa977aaaabcccbbbba94
+000000033344555566643356788babbccccccbbbbaa5
+03543333344444556674332348abbccccbbbbbbbba94
+32443333334444556776556667877777679aabbbaa72
+054334333334445566666555432434557abccbbaa96
+36353032034044555555544322334569bcccccba997867
+400204030000004455555554565678abdddddcbaaaadcfeec4
+30303000000000034556666667789abcdddcbaaabbb9effedb6233320032
+0000000000000000005566666778899aaaa989abccbaadfdb9ba54558abacb85338ddd
+0300000000000000004504455677888766679bccccbabed6ab7ddfedcdffeffeddffffecdac9
+20330000000000000053003333333344468acbbbbbbadea6abdfffcefcfffffedffffffffffedb93
+233000000000034046535663344444457899aaaabbbcfdcb45578ecdeeeffffdfffffffffffffffb
+3333568f9bca999888a8763bb54455677888999abbceb66886cffebcefefffefffffffffffffffff
+336deccfeddeffffec9a974b8c95567888999aaabbcfc893ae5effccffffffffffffffffffffffff
+7cddddcefffffffffffecc579fc95899aaabaaaaa9eea76b68cfffdcffffffffffffffffffffffff
+effffffcffffffffffffecb38e835ababbbbbbaaaad786d7afffffddffffffffffffffffffffffff
+ffffffffffffffffffffffdc94b53acbcabbbbaa8edeefaaffffffedfffffffffffffeefffffffff
+effffffffffffffffffffffff66875649ecbbaaa9fffb8778fffffeeefffffffffffedeeffffffff
+fffffffffffffffffffffffffc69547c8dfecbbabfffffcfedffffeeffffffffffeedddeeeefffff
+ffffffffffffffffffffffffff99c544478dfcbbafd976dfffeffffefffffffffffdddddccffffff
+ffffffffffffffffffffffffffffbb756ed8ddcbaedcbe9cfefffffefffffffffffcdccccdffffff
+ffffffffffffffffffffffffffffe869df8bfea78aabfffceefffffffffffffffffecccccefeefff
+fffffffffffffffffffffffffffffcdffb76cfc9b9799abffdffffffffffffffffffbbcbdfcdffff
+ffffffffffffffffffffffffffffffffd9abcbecdd669bcefdefffffffefffffffefb9acdcbefffe
+ffffffffffffffffffffffffffffffffffffffffa99dfffffdefffffffffffffffedb98abbbfffee
+ffffffffffffffffffffffffffffffffffda9ffffb7867a6bcdffffffffffffffffdba88bbbdedee
+ffffffffffffffffffffffffffffffffffffdffffd7689acdadffffffffffffffffcba98abbcdded
+fffffffffffffffffffffffffffffffffffffbdd99866bfffbeffffffffffffffffcba987abcddcc
+ffffffffffffffffffffffffffffffffffffeae77658c6dfeceffffffffffffffffbaaa988bcbabb`.split("\n");
+let html="";
+ART.forEach((row,y)=>{
+ [...row].forEach((ch,x)=>{
+  if(ch===" "){html+=" ";return;}
+  const level=parseInt((SHADES[y]||"")[x]||"8",16);
+  const light=14+Math.pow(level/15,1.25)*82;
+  html+=`<span style="color:hsl(330,${95-level*3}%,${light}%);text-shadow:0 0 4px rgba(255,45,150,.45)">${ch}</span>`;
+ });
+ html+="\n";
+});
+document.getElementById("art").innerHTML=html;
+</script>
 </body>
 </html>
