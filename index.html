@@ -6,141 +6,255 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#050105;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:monospace}
-.poster{animation:sway 4s ease-in-out infinite;transform-origin:50% 0%}
-@keyframes sway{0%,100%{transform:rotate(-1deg) translateX(-5px)}50%{transform:rotate(1deg) translateX(5px)}}
-#art{font-size:clamp(7px,2vw,14px);line-height:1.02;white-space:pre;animation:reveal 3s steps(52) both}
-@keyframes reveal{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
-.message{margin-top:14px;font-family:Arial;font-size:clamp(24px,6vw,44px);font-weight:800;color:#ff78c4;text-shadow:0 0 10px #ff2d96,0 0 28px #ff2d96;animation:pulse 1.6s ease-in-out infinite}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.poster{position:relative;z-index:2;margin-top:115px;animation:sway 4s ease-in-out infinite,floaty 3s ease-in-out infinite}
+@keyframes sway{0%,100%{rotate:-1deg}50%{rotate:1deg}}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -10px}}
+#art{font-size:clamp(6px,1.75vw,14px);line-height:.9;letter-spacing:-1.5px;white-space:pre;animation:glow 2.4s ease-in-out infinite,zoomIn 1.2s ease both}
+@keyframes glow{0%,100%{filter:brightness(1) saturate(1.2)}50%{filter:brightness(1.12) saturate(1.45)}}
+@keyframes zoomIn{from{transform:scale(.82);filter:blur(10px) brightness(2)}to{transform:scale(1);filter:blur(0) brightness(1)}}
+.row{opacity:0;transform:translateY(14px) scale(.96);filter:blur(6px) brightness(2);animation:rowIn .7s ease forwards}
+@keyframes rowIn{to{opacity:1;transform:translateY(0) scale(1);filter:blur(0) brightness(1)}}
+.message{position:relative;z-index:2;margin-top:12px;font-family:Arial;font-size:clamp(24px,6vw,44px);font-weight:800;color:#ff78c4;text-shadow:0 0 10px #ff2d96,0 0 28px #ff2d96;opacity:0;animation:msgIn .8s ease 3s forwards,pulse 1.6s ease-in-out 3.8s infinite}
+@keyframes msgIn{from{opacity:0;transform:translateY(24px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.heart{position:fixed;bottom:-40px;color:#ff5cae;text-shadow:0 0 12px #ff2d96;animation:floatUp linear infinite;z-index:2}
-.heart:nth-child(1){left:8%;font-size:22px;animation-duration:6s}
-.heart:nth-child(2){left:20%;font-size:16px;animation-duration:8s;animation-delay:1s}
-.heart:nth-child(3){left:82%;font-size:26px;animation-duration:7s;animation-delay:.5s}
-.heart:nth-child(4){left:92%;font-size:18px;animation-duration:9s;animation-delay:2s}
-.heart:nth-child(5){left:65%;font-size:15px;animation-duration:6.5s;animation-delay:3s}
-.heart:nth-child(6){left:35%;font-size:19px;animation-duration:7.5s;animation-delay:2.5s}
+.heart{position:fixed;bottom:-40px;color:#ff5cae;text-shadow:0 0 12px #ff2d96;animation:floatUp linear infinite;z-index:3}
+.heart:nth-child(2){left:8%;font-size:22px;animation-duration:6s}
+.heart:nth-child(3){left:20%;font-size:16px;animation-duration:8s;animation-delay:1s}
+.heart:nth-child(4){left:82%;font-size:26px;animation-duration:7s;animation-delay:.5s}
+.heart:nth-child(5){left:92%;font-size:18px;animation-duration:9s;animation-delay:2s}
+.heart:nth-child(6){left:65%;font-size:15px;animation-duration:6.5s;animation-delay:3s}
+.heart:nth-child(7){left:35%;font-size:19px;animation-duration:7.5s;animation-delay:2.5s}
 @keyframes floatUp{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
+.sparkle{position:fixed;color:#ffd6ec;text-shadow:0 0 10px #ff2d96;pointer-events:none;animation:spark 1.8s ease-out forwards;z-index:3}
+@keyframes spark{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.4) rotate(160deg)}}
+.burst{position:fixed;color:#ff5cae;text-shadow:0 0 14px #ff2d96;pointer-events:none;animation:burst 1.1s ease-out forwards;z-index:4}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
 </style></head><body>
+<canvas id="sky"></canvas>
 <span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span>
 <span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span>
 <div class="poster"><div id="art"></div></div>
 <div class="message">Love You LEELA ♥</div>
 <script>
-const ART=`⣿~66~
-⣿~66~
-⣿~66~
-⣿~66~
-⣿~27~⡿⠿⠿⣿~36~
-⣿~24~⠏⠁ ~4~⠈⠛⢶⣭⣛⡿⣿~30~
-⣿~24~⣶⣶⠾⠷⠶⠶⠾⠛⠟⠟⠟⠛⠇⠹⣿~28~
-⣿~23~⢿⠿⢿⣶⣾⣿⣦⣷⣾⣿⡆ ~4~⣿~28~
-⣿~22~⢧⣀⣤⣾⣿~7~⡁ ~4~⣿~28~
-⣿~25~⡏⠉⠛⢻⣛⠛⠋⠉⠉⠁⢤⣀⣄⣿~28~
-⣿~26~⡶⣾⣿⣿⣷⡶⢤⣤⣾⠿⣿~30~
-⣿~25~⣷⣾⣿⡟⠋⢛⣓⡀⠟⠁ ⢹⣿~29~
-⣿~28~⠷⠶⠛⠉ ~4~⠘⣿~29~
-⣿~29~⣶⣤⣀⡄ ~4~⣿~29~
-⣿~32~⣶⣦⡀  ⠘⣿~8~⡿⣿~19~
-⣿~14~⡿⣿~19~⡯⠅⢀ ⣾⣿~8~⣽⣿~18~
-⣿~15~⣸⣿~18~⣷⣆⣠⣀⣸⣿~8~⣷⣿~18~
-⣿~14~⡇⢾⣿~17~⢟⣋ ⠒ ⠹⢿⣿~26~
-⣿~14~⠇⢻⣿~15~⠋⠁⠈ ⠐⠂   ⠈⠍⢙⣿~23~
-⣿~14~⣸⣷⣿⡿⢿⣿~10~⡿⠋ ⢀⡀ ~6~⠐⠿⠛⠋⠉⣀⣻⣶⣶⣽⣿~16~
-⣿~13~⢃⣿~15~⣷⣶⣿~6~⡿⣷⣶~5~⣴⣶⣿⣿⣿⢿⣿~15~⠻
-⣿~12~⣧⣸⣿~11~⢿⣿~7~⠟⢀   ⠸⣿~8~⡟⢿⣿⣿⢿⣿~14~
-⣿~32~⡁ ⢸⣿⣦⢀ ⣿~9~⡘⣿⣿⣷⣿~14~
-⣷⣿~14~⣷⣿~10~⣷⣌⣉⠂⠈ ⣷⠂⢸⣿⡟⣼⠃⢹⣿~8~⣧⠸⣿~16~
-⣿~7~⣻⣿⣟⣿⣿⣿⢿⣿⣿⣿⣍⣿~9~⡿⢿⣿⣭⣿⣯⣶⣿⠟⣱⢏⣄⢸⣿~9~⡀⢿⣿⣿⡗⣿~12~
-⣿~12~⣷⣾⣿⢻⣿~4~⣛⣻⣿⣿⣿⠃⣡⣾⣿~4~⢿⡿⠁⡜⠋⣛⣫⣀⣿~9~⡇⠘⣿⡿ ⢾⣽⣿~10~
-⣿⣟⣿⣿⣿⣽⣿⣻⣿⣿⣷⡿⢿⣿~9~⣭⡉⢁⣾⣿⢿⣿⣿⡿⠣⢎ ⢀⣀⢤⣭⣭⡍⣿~9~⣧ ⢹⡇  ⢻⡿⣿~9~
-⣟⣿~17~⡿⠿⣻⣿⣿⣥⣥⣎⣱⣿⣿⠋  ⢸⣧⣤⣿⣿⣿⣯⡁⢹⣟⣛⣿⡿⣝⣿~4~⡀⠈⢷ ⣄⠸⣿⡟⣿~8~
-⣿~7~⣷⣿~4~⢅⣿~7~⣷⣾⣿⣿⡿⠿⠏⠛⠁   ⣸⣿~6~⡇⢸⣷⣿~7~⣯⡇ ⠘ ⢨⣿⣿⣿⡙⣿~7~
-⣿~9~⢿⣿⣿⡜⣿~7~⠧ ⢥⠄⢠   ⠠⣿⡁⣴⣿~7~⡇ ⣿~8~⣷⠏⠰   ⢿⣿⣿⣿⡹⣿~6~
-⣿⡿⢿⡞⣿⢹⣿⣩⣿⣷⣭⢻⢿⣿~5~⣟⣵⣿⣷⣦⣀⣀  ⢄ ⢹⣿~9~⡧ ⣿⡽⣿~7~⡇ ~4~⠘⣿⣿⣿⣇⣿~6~
-⡇⠹⣷⣿⣿⠆⣿⣶⣿⣴⣿⣿⣷⣿~12~⣼⣿⣿⣷⡈⣿⣿⢿⣿~6~⡇ ⢸⡇⣿~7~⡇ ~5~⠸⣿⢿⣿⡿⣿~5~
-⡇⠂⣿⠉⢹⣇⡋⣿⣋⣿⣧⠟⢻⣿~7~⢟⣽⣿~7~⣷⡙⣿⣇⣿~6~⠃ ⢸⣿⢸⡿⣿~5~⣷ ~6~⢿⣿⣿⣿⣞⣿~4~
-⣷⣿⣝⣱⣶⠛⣡⠉⡋⣽⡙⢀⣼⣿~6~⣣⣾⣻⣿~8~⣳⡘⣿~7~⣇ ⠘⣿ ⣿~7~ ~6~⠘⢿⣿~7~
-⣯⣧⣽⣸⡛⣻⡏⢡⡀⢀⢀⣾⣿~8~⣧⣿~9~⣷⣅⠈⣿~6~⠿  ⢿⡀⢿⣿~6~⡄ ~7~⢝⣿⣿⣿⡞⣿⣿
-⣤⣴⠘⣛⢿⠉⢹⠌⠓⡌⠸⣿~21~⣆⠘⣿⣯⢿⣿⣿   ⢸⣧⢸⣿~6~⡇ ~7~⢈⣿~4~⠸⣿
-⣷⣴⣧⣿⣟⣸⠿⢼⣾⣶⣄⣻⣿~21~⣆⠈⣿⣆⢻⣿⡆  ⠸⣿⡖⢿⣿~5~⣷ ~6~⠈⠚⣿~4~⣧⣿
-⣿⣟⣛⣽⡿⠙⣿⣾⣿⣿⣿⣬⣿~14~⢿⣿~7~⡆⠘⣿⡌⢿⠇  ⠘⣿⣿⢘⣻⣿~5~ ~8~⠻⣿~5~
-⣿~4~⣷⣾⣿⣿⣿⣽⣿⣿⣩⣿~12~⣟⢸⣿~8~⡄⠘⣿⣆ ~4~⢿⣷⡀⣾⣿~5~⠇ ~5~⢀  ⢽⣿⡿⠿⢹
-⡿⢿⣿~23~⡏⢸⣿~9~⡄⠈⣿⡄   ⢸⣿⡇⢻⣿~5~⡆ ⣦ ~4~⠳ ⠘⠁⣠⣤⣈
-⠷⠒⠒⠒⢒⡶⠒⠶~4~⣾⣿~5~⢻⣿~7~⡇⠘⣿~10~⡄⠈⠻⡄   ⢿⣇⢸⣿~5~⡆ ⢰⣀⡀ ⢀⣀⣰⣶⣾⣿⡏
-⣶~4~⣾⣶⣶⣦⣤⣤⣴⣿~6~⣸⣿~7~⡇ ⣿~11~⡄ ⠹⡆  ⠘⣿⣇⣿~5~⡂ ⠈⠉⠿⠷⢿⣿⡿⠛⠛⠃⢀⠃
-⣿~16~⣷⣿~8~⠁ ⢻⣿~11~⡄ ⠘⠄  ⠹⣿⡿⠟⣿⣿⣤⣤⠄ ~11~⠄
-⣿~25~⣀ ⠈⣿~12~⡀ ⢀⣀  ⠘⣷⣶⣿⣿⣿⡧
-⣿~18~⡿⠿⣻⣿~6~⣷⣿~12~⣷⡀⢙⣿   ⠈⣿~4~⣷ ~6~⢀⣠⠄⢀⣢⣴⣿
-⣿~19~⣶⣿~21~⣧⠘⢻⡆   ⠈⣿~4~   ⠠⢶⣾⣯⣶⣾⣿~4~
-⣿~14~⣏⣿~6~⣯⣿⣶⣾⣿~17~⣧⡈ ~4~⠠⣿~4~⡏⣀⣴⣾⣿~9~
-⣿~14~⣸⣿~28~⣷ ⠠⠴⣄⣰⣿⣟⣭⣴⣾⣿~12~
-⣿~42~⣮⣛⣃⠄⠉⠙⢻⣿~14~⡿⠿⠛
-⣿~11~⣟⠿⠿⠿⢿⣿⣿⣿⡿⢿⣿~11~⡿⣿~9~⠿⠟⠋   ⢸⣿~15~⣶⣤
-⣿~12~⡿⣿⣿⣿⡿⠋⣠⣤⣴⣿⡿⠿~10~⠛~4~⠉⠉⠁ ~6~⣀⣤⣿~18~
-⣿~14~⣦⣤⣴⣾⣿⣿⣿⣷⣿⣿⠛ ~7~⢀⣀⣀⣀⣠⣤~5~⣶⣶⣶⣿~21~`;
-const SHADE=`c~4~bbbccb~4~a~4~9a~5~9a~8~9aa9ab~10~ef~18~
-accbcccbcccb~4~a~4~baa99aaaba~9~b~10~ef~18~
-bbcbcccbbab~7~ccbab~5~ab~4~a9a999cbaab~6~df~18~
-baabbcbbbaab~4~abbaabaabaabbba~8~bbaaab~5~df~18~
-bababababbbccbbaabbaabbbaa99a9989a999bba~4~b~4~df~18~
-babaaabacbcbbbabba~6~8750~4~6899878ba~5~b~4~df~18~
-babaabcbcbbcbcb~5~a99a888766557778557a~5~b~4~df~18~
-bbc~10~dcaabbaa976~4~87~5~640~4~a~6~bbbdf~18~
-c~5~dc~5~ddbbba~4~985889a88866530~4~9aaababbbdf~18~
-bbbabbaabbbcabba~5~98bd87b54~4~5533567a~5~bbbef~18~
-bab~5~aaba99aa9aaa9989bb999ca643344798a~6~baef~18~
-aaa99a~6~999a98988989ab747763323607a~8~baef~18~
-a9a999a~7~98989accdeedbb753330~4~3ba~9~ef~18~
-ba~5~baa9acddef~7~eeedcba85650~4~78aa999abaf~19~
-caaa9a~4~df~5~eef~4~eeddeedcccba8500654456~4~8f~18~e
-99a9a9a9cfffedd9cefffed~6~edca99964057ba555667f~17~d
-aaaca999fffec979dccddfedccbabbba8~4~af9a943446768f~16~c
-bababa9beedcb9689cddcb~6~aba89a95030453~4~8aa97cf~15~b
-9989988beedca7559775569aa9887658350580003325aa9765affeedcccbcdeefa
-8899988ceedba5565333476588876570330~6~33464334~4~7dcb~11~a
-9~6~8dedca5378656~4~77765579eddcb8757cdcb9977667658b~12~a
-a8~4~77cdddb87766576~7~bd~4~cca2000447788894675544b~9~aa99
-67676457bd~4~b875777889989db99685033320456786754357635ba~11~
-57~4~56568cdddca557889a9876855203~6~25388746833474336a~11~
-676765634557abcb9645~5~787654545543~5~49a6677442453239a~10~
-676764545544378acdb8865332534668553~5~456~4~77633463035999a~7~
-565564~5~344a9989aaa89533345575203323434477566843055003589~7~a
-4~6~5455443ba6689a996564586700443664335354333563223025a489~7~
-5544456444333a878869a9~5~722000353554333447678884302038a759~7~
-56445454~4~33888665550625000343344434543044abaa88522000377369~6~
-4436334364546986554579875003055454564443053445887630~4~2467468899a
-63acc48b889bb945657ad8a885554364465663430893679a8960~5~349a488899
-6274a75a6538a565678994556576543444555433056367776640~6~37a547889
-4343453634338976555466567599663353367643036036776650~6~368964788
-44433442223975775436474674877763653455430064367788630~7~58a6388
-3~4~442223794876457554456465~5~334345300088367778650~7~2474368
-5443323~5~669776845544773687786534645530039345467750~6~22454335
-6434344454434a77843754587358~4~755345343004a534468960~8~487563
-56555445~4~4387543554447633665~5~433430~4~53246898630~5~30079553
-aaa99ab9aa9798643355465754356677755433430005433568742030~4~3056443
-6dcc87c7899887432366566954267766774643233000963467542033202333453
-bcccaa9abb765433246555775404666545445430330076444764303343~9~
-c~9~a775433234455654303444554~4~643032007a53344320~11~3
-c~8~b7863~5~445668733023446775544643045009646773
-c~8~97654443433547843~4~54445655645532350003445430~6~3323588
-c~8~bcd96436d9549643~4~565556888999ba63430003~4~400033469aabbb
-c~8~bbda733bdd86a754458cefc79bbd~4~ad8430~4~35~4~3989ab~8~
-c~8~adba756cbcc9c867667acedbdddefdbedc3402334988bbcbbbc~4~b~4~
-c~7~b~4~ca5adededddcaa99bcedeedfeeab9a94532345a~7~bbaaa9a989
-c~5~bbccbabcafdcbbb8cceca989~4~a98899a9995440006aaa9aa9aaa9a9~5~
-c~4~bc~8~bcca58~4~6adcccbb978a877d930~6~699a~17~
-ccbc~10~bbaaabccb8750~7~358977899a79a9a~20~`;
+const ART=`⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~72~
+⣿~45~⡿⠟⠛⢻⣟⣿~22~
+⣿~44~⠁⠀⠀⠄⠈⢿⣎⠻⣿~20~
+⣿~43~⣯⠀~5~⣌⢿⣷⣜⣋⢿⣿~17~
+⣿~43~⣷⣾⣿⣷⣶⣴⣿~5~⠘⣿~17~
+⣿~45~⠿⡟⠋⡉⠁⡁⠀⠉⠈⠀⣿~17~
+⣿~45~⣦⣿⣷⣽⣾⣿⡆⠀⠀⠀⣿~17~
+⣿~42~⡉⠃⢸⣿~6~⡇⠀⠀⠀⣿~17~
+⣿~42~⠀⢀⣾⣿~6~⡇⠀⠀⠀⣿~17~
+⣿~41~⣏⣴⣿~8~⣷⡀⠀⠀⣿~17~
+⣿~43~⣟⡏⠉⠻⣿⣿⠛⠋⣙⣿⣆⣀⣿~17~
+⣿~44~⣧⣀⣠⣿⣿⡀⠀⢁⣼⣿~19~
+⣿~50~⣶⣿~21~
+⣿~45~⣣⣿~6~⠏⢸⣿~18~
+⣿~45~⣭⣿⢿⣿⣿⣿⠟⠀⠀⣿~18~
+⣿~50~⠏⠀⠀⠀⣿~18~
+⣿~50~⠀~4~⣿~18~
+⣿~50~⡆⠀⠀⠀⣼⣿~17~
+⣿~50~⣦⠀⠀⠀⢻⣿~17~
+⣿~51~⡆⠀⠀⠘⣿~17~
+⣿~51~⣧⡀⠀⠀⣿~17~
+⣿~52~⡟⠠⠄⣿~17~
+⣿~35~⡻⣿~16~⡟⠢⠆⣿~17~
+⣿~35~⡇⣿~16~⣧⠀⡀⢸⣿~16~
+⣿~35~⡧⢿⣿~15~⡿⠶⢶⣾⣿~16~
+⣿~35~⣠⣾⣿~15~⠇⡦⡄⢸⣿~16~
+⣿~35~⢻⣿~14~⡿⣱⡮⠁⠀⠐⠻⣿~15~
+⣿~35~⣾⣿~14~⠁⢡⠂⠶⠄⠀⠀⢹⣿~14~
+⣿~35~⣀⣿~13~⣷⠀⠋⠀~5~⢸⣿~14~
+⣿~49~⠁⠀~6~⢀⣿⣿⡿⣿~12~
+⢿⣿~47~⣏⣠⣶⣦⣤⣄⣀⣀⢘⣛⠛⠛⠛⢿⣿~10~
+⣸⣿~58~⣶⣾⣿~11~
+⣿~52~⠻⣿⡏⢹⣿~16~
+⣿~51~⡟⣀⠈⠁⢸⣿~16~
+⣿~48~⡿⣿⡟⠀⣿⣷⠀⠈⣿~16~
+⣿~50~⣇⠀⣿⣿⣷⡄⣿~16~
+⣿~23~⣹⣿~21~⣯⠻⣯⡻⣽⣿⡄⣿⣿⣿⡇⣿~16~
+⣿~46~⣦⣈⢳⣜⣿⣷⣿⣿⣿⡇⣿~16~
+⣿~37~⡿⣿~34~
+⣾⣿~71~
+⣿~65~⣾⣿~6~
+⣿~39~⣷⣽⣿~24~⡇⣿~6~
+⣿~41~⡿⢿⣿~13~⣟⣿~8~⡇⢹⣿~5~
+⣿~33~⣹⣿~8~⣧⣹⣿~21~⣇⢸⣿~5~
+⣿~45~⢻⣿⣿⣿⠟⣿~16~⠈⣿~5~
+⣿~39~⣥⡿⣿⣿⣿⣷⣿⣿⣿⠋⡄⣻⣿~5~⣧⣿~9~⠀⣿~5~
+⣿~33~⣹⣿~6~⣷⣿~6~⠏⣰⡟⣿~16~⡀⣿~5~`;
+const COLOR=`ÎÇÎÇÍúÏÎÏÎÏÏÏùÏÕÎÎÎùÎÎÎÏÎóÏÎÏÏùùùÎÏÏÎÎÈÎÎÍÈÈÈÇÎÈÈÇÎ£££ÎôÉôú~14~
+ÇÈÎÎòúÏÎùÏÏÎÎÎóÎÎÈÎÎùÎÎùÏóÏÎÏÎ~9~ÈÎ~4~ÈÈÈÇÈÈÈÎÈÈÇÎííôú~14~
+ÇÎ~4~ÏÎòÏÎùÏÎÇÎÇÇÎÈÎÎÇùùÎÏÎÎÇÇÇÎ~5~ÈÎÈÇÎÇÎÇÇÈ~5~ÎÈÎÍÎííôú~14~
+ÎÎÈÏÇÎÎÎÏÏÏóùÏúÏÎÈÈÈÎÎÎÏóÎÏÎóùÎóÎóÈÎÎÇÎÇÎÇÎÇÎÎÎÈÈ£ÎÈÈÎÏíÉóúôóÏÏú~9~
+ÎÎÇÇÍÇÏÎóÎÈÎ~4~ÈÇÎÍÎÎÏÏÎÎÎÏÏÎÏÏÈÎ~7~ÇÎÈÎÎÈÈÎÎÎÇÎÇÈÎÈíííóÏÏÉÉú~9~
+ÎÎÎÍòÎÇÍÍÍÇòÇ~4~ÍÎÇÇÇÎÎÎóÎ~9~ÇÎÈÈÎÎÇÈÇÈ£ÇÇÎÈÈÎÇÇÎÈíÉ~4~ÏÉÉú~9~
+ÎÇÎÇÎÇ~5~ÎÇ~10~óÎ~5~ÈÈÎÎÏÎÇ~4~£ÇÇÇ£ÇÇÇÈÇÇÈÇÇÇÎÈÈíÉ~7~ú~9~
+Ç~4~ÎÈÇ~5~ÍÇ~6~ÎÏÎÎÏÎ~4~ÈÎ~5~ÇÇ£ÇÇ£Ç~7~ÈÇÇÇÈÈÈ£ÈíÉ~7~ú~9~
+ÇÇóÎÎÇÎÇÎÇÎÎÇòÎÎÈÎ~5~ÏÎ~5~ÈùÎÎÎÍÇÇ££ÈÍ£Ç~4~ÈÈÇ£È£È££ÈíÈÉ~5~Èú~9~
+ÍÇòÎÈÇ~5~Î~7~óÏóÎÎÇÇÎ~5~ùÈÎÎÎÈÈÇÈ£ÎÇ£Ç~5~£ÇÈ£Ç££ÈíÉ~6~Èú~9~
+ÇÇÇÎÇ£ÎÇÇÎÎÎóÎ~8~ÏÇóÈÎóÎ~7~ÈÈÈ£ÇÈÇÈÇÈÎÇÇÈ£ÈÇÇÈíÈÈÉ~5~ú~9~
+ÇÇÇÈÎÎÇÈÎÈÎ~13~ÇùÏÎóÏÈÇÎÎÎÈ~4~ÕÎÇÇÇÈÎÈÎÎÇÇÇÈÇ£ÈíÉÈÉ~5~ú~9~
+ÇÇÎÇÎÎÇÎÎÈÎ~5~ùùÎÎÎóÎÏÈÎ~5~ÈÇÎÇÎÈÈÈòòÎÇÈÎÎÎÈÎÎÎÇ£Ç£ÈíÉ~6~Èú~9~
+ÇÇÎÇÇÎÇÇÇÈÎÈÎÈÎÎóÎÈÎÎÏóÎÇÇÎòÎÈÇÇÎÎÈÇÇÎÇ~5~ÎÈÎÎÎÈÇ£ÇÇ¢ÎíÈÈÉ~4~Èú~9~
+ÇÇÈÇÎÇÇÎÇ~4~ÎÇÎ~9~Ç£ÇÎÎÎÇÈÇÇÈÎÇÈÇÇÇÎÇÎÇÇÇÎÎÈÎÇ~4~ÈíÈÈÉ~4~Èú~9~
+ÇÈÎÇ~4~ÎÇÎÎÈÎÈÎÈÎÎÈÍùÎóÎÈÎ~4~ÇÈÈÎòÈÎÇÎÈÇÇÎÎÇÇÇÎÇÈÈÇÇ£¢ÈíÈÈÉ~4~Èú~9~
+ÇÎÈÇÇÎÇÎÎÈÏÎ~11~ÏÈÇÇ£ÇÈÇÎ~5~ÇÇÎÎÇ£ÎÇÍòÎ£¤¤¤£ÎÇÈíÈÈÉ~4~Èú~9~
+Ç~5~ÈÎ~4~óÎÈÈÎÎÈÎÇÎÎÎÈÎÎÇ££Î~6~Ç~8~Í£È##N*«¤£òíÈÉ~5~Èú~9~
+Ç£ÈÎÎÏÎÏÎÎÎÇÎÎÎÈÎÎÍÎÈÈÎÎÈÈ£ÈÇÎÎÈÎÈÈÇÎÇÇÇ£Ç¤*#~5~$«Ö#*ÈíÈ~4~ÉÉÈú~9~
+ÇÈÇÎÈÏÏÎ~4~ÇÎÇÎÈÇÎÇÎÈÇÎÈÈÇ£Î~4~ÇÎÎÎÈÎÇÎÇ£ÎU#V1ííÈÈÈÉÉÈú~9~
+Î£ÇÎÈÏÎùÎÇÎÇÎÇÈÈÎÎÈÎóÎÇÎÎÈÇÎÏÎÎÎÏÏÎ~5~Ç¤¤«+O$O*N#*+#ííÉÈÈÉÉÂú~9~
+ÈÇÈÎÎùÈÎÈÇÎÎÈÎÈÈÎÎÎÈÎÎÇÎ~5~ÏÎ~4~ÏÎÈÎÎÇÇ¤UU¤¤yyx¢ÇN###íííÈÈÈÉÂú~9~
+ÈÎÎÎÇùÇÎÎÇÎ~9~óÎ~5~Ï~6~ÈÕùÎ£ÈÎ£ÇÈz$yrÎÇÇÀÆÀG###íííÉ~4~Âú~9~
+ÎÈÈÇÇúÎÎÈÎÈÈÎÎÏÎÎÏùÎ¤ÎÎÏÎÎÎÕÏÎÎÎÏÏÈÎÇÇ£ÈÈ#rÆñÆÇÆÀG###ÂííÉ~4~Èú~9~
+ÎÎóÇÎúÈÎÈÎÎÈÈÎÎÎÏÏÏÈ¤¤ÏÎÎÈÏÎÎÎÈùÏÏÎÈÈÎÈ£UÎòùñ~5~k##ííÉÈÉÉÂú~9~
+ùÇÇÇÎùÎÎÇÎÈÈÈÎÎÈÎÎÈ£¤£¤ÎÈÎÇÎÈÎÎÈÎÈÎÈ£ÇÇÇ£ùrqkkkkllííÈÈÉÉÂú~9~
+ÏÇÇÎÈÏÏÏÈÈÈÇÎÈÎÇÎÎÎ£Íó£ÏÈÎÎÈ£ÈÈÈÇ£ÇÇÇÈÈÈ£Çùù£kkÀkG#GkqÁsìÈ~4~ÉÂú~9~
+ÎÇÇÎÇÏÎÏÇÇÎÇÎÎùÈÎÎÈ~4~ÇÈÈÇÈÎÈ£ÇÇ££Ç££ÇÇÇ£ÇòòÇòúÀkÈÂíÈÈÉÉÈÂú~9~
+ÇÇÇÎÎóÎÏÇÇòÎÎÎÏÎÎÎÈÇÎÎÇ~5~ÈÇÈ£È££ÇÎ£ÈÇ£ÇkGóókkÈíìÈÈÉÉÉÂú~9~
+ÈÇ~4~ÏÏÈ£ÈÎÈÎÏÏÈÎÎÎ£ÈÇ£ÇÇÇ£ÇÇÇÈÎÇ£ÇÇÇÇ¢£økkGkk##óíìÈÈÈÉÉÂú~9~
+Ç~4~£ÎÎÈÈÈÎÇÎÏÏÈÎÇÈ£ÈÇ~5~£ÇÇÈÈÇÇÇ£££Ç££ÎùùÍÇÀkkk###ÈíÈÈÈÉÉÈÂú~9~
+Ç~5~ÈÏ£ÇÈÎÈÈÎÎÎÈÎÈÎÈÇÇÇ£££ÈÎÈÈÈÇÇÇ£ÎùúñòÍòkk#~4~ÈíìÈÈÈÉÈÂú~9~
+ÇÇÇ£ÎÈÏÈÈÈóÇÇÎ~4~ÎÎÎÈÇÈÇ¢ÈÎÈÈÇÇ£ÇÎùùú~4~ñùñÇkGGG###ÆììÉÈÈÉÈÂú~9~
+£ÇÇÇÎÎÎ£ÎóÇÈÎ~4~ÏÎ~4~ÇÈÇÎ¤ÈÎ£¢ùúúùùúùúùùÍùòòùòk###»åììåàÉÈÈú~9~
+Ç¢Ç££ÎÎÎÏÎqÇÎ~6~ÈÈÎÈÎÎ£ÇÇÈÈùúúùù÷úùùùøñòòøùøòº³##£æÙµÙÚÚ¼Éú~9~
+ÇÎÇ¤ÈÎÇÇÏÎÎÈÈÎÈÈÈÎÏÇ£ÇÇ££ÎúúùùùñòúùùøðòùùíçîúóçH##´ÙÙÙÚÚÙú~9~
+¢Æ£ÎÎÇÎ££ÇÇÇÎÏÎÈÈÇÎÈÎ£ÇÇ£ÈÇ££úúúùùøúúùøø÷ôóçíúúîáâ*)´ÚîçØÙÙ´Éú~8~
+ÇÇÇÇÈ£Ç~4~£ÏÎÈÇÈÇÈÈÈÇÇÇ£È££xúúùòÍÍÎøùùíííóùùíâ~4~Ã*0ÙèôÙØÙÚÚú~8~
+ÇÇ£ÈÈ££ÈÇÇÎÇÎÎÎÏ£ÎÎÇ£ÇóÇ£££úúùÍÅÍøøçîúúôîâççîèèÚµ#Vµîè³ÙÙÙÜ´ôú~7~
+ÇÈÈÇÇÇÎÇ£ÈÇÎ~6~ÏÎ¤È£Ï£xÎùùøòéqñçáúúôèâèèèôèçÚçñøÔÍçÙ³³³ÛÜÚÂú~7~
+Æ£ÈÇÎÈÈÇ£ÎÈÈÇÇÇÈÎÎùÈ£ÎÎ¤xóùòòñêxçôúîèâèîîèîîááôá+OÙØ´àîèÛàú~7~
+£ÎÈÈÈÇÈ£È£ÎÇÈÎÇÇÈÈÎÎÇ~4~££òùòñë¿Gçîèèç~4~èçáçàçáy+O#$´Ù´àèèáÚóú~6~
+Ç£È£ÈÎÈ£ÇÈ££È£È£È££ÇÈÈróùòñë¹GáèÚØ³àèîáàáÛÛµk$$¥s##³èîèÛÚàúúúôóó
+££ÎÎ£Î£È£ÈÇÈÇÈÇÈÇ££ùùøñë¹G·ÙÚ³ÚÛççàáÛÙÙ#$#~5~³Úèà´´´ÙîúôÏÉÉ
+Ç£££££Ç££Ç£ÈÇ££ÈÇúùòñëwÙ³³´èØØàáÚá´#~7~G´Ø´kk´Ú´³ØúÏÉÉÉ
+~4~Ç¢ÈÈ£££Ç£ÇÇ£££¤£úùòñä¢´´ØÙ×ßîèàØ³kòÏùóÈÛkkkGk»ÚáÛÙíÏÉÉÉ
+£È££È£ÈÏ£££È£ÎÈÈ££úøòë³¢ÇÚÙÚáæÚÚßßÛµóúùòòÇ»áúóóóÁÚæÙÙÛÚàÏÉÉÉ
+ÆÇ£Ç£ÇÈ££ÇÎ££ÈÈ£ÈÈÇ£È£xúøòëk¢ßÚààÙÚØ×ØàíúùòóÇkkk´ÚÁÁììíÙèµØÙÙÖÉÉÉ
+ÆÇÈÇ£Çrq£ÇÇÎÈ£xùøøòwÚÙÙÙáàÛáÙôùùóùóÁGGG´ÙìÁ»ÁëØÛÙØ´ÐÏÉÉ
+êqÇ££¤~5~ÇÇqÏùøòòÇØÚæááßßØ´ùÈÁÇÇ#´#GÚ»æåºÁ´µÛ´³ÃÏÉÈ
+êqÇ£££ÇÈ~5~qkqùò~4~ßÜÚáæßàçèçùòÇÁòk#´ØkkÙµ»æ»»µ´ÜÛ³ØÏÉÈ
+ÇqqÇq£qrqkqÇò~4~ë³ÙáîíççáÚµÇkGØØ³µÂà»ß´kÛÚ´´íÉÈ
+¿q££x~4~~5~Ç£xqqÇòøòòäØØÙÚçèâÜÚ»kkkØØ³³´ìæºæ´k¶Ú´ÂÏÈ
+qq£x£q~6~q~4~£kqqÇòùñÀ´ÙÙÙÚÙÙçèáÙ´Ø³kÙóçÁæ´Û´»ÏÉ
+Íkqr~5~~6~kkqÆÀóùº´ÚØÙØàßØ´´»µÛ´k³Ùíæº»æ´´kÜ´k³ÏÈ
+kÍkq~5~qq~6~ÇqqqkºøÁøëÚççÙ×´ÙßààÛk´´kÚí»»»à´´GÜµk³ÉÈ
+kòGqqq~4~qqqqqkÜòùøñq³×¶´µßæ´´´Ú´»ÙÁßß´k¶µk³»Ï
+økqqq¢xqqqqqq~4~kqkqèÛßøëää´k´´´Øß»k³kÚßæµ»ßæ´¶¶k´É
+Íqqqqqq~5~q~4~q~4~qq~4~èèá³ëòòòÍ³µÚßk´ÙÚØÁÙ»»æ´¶kß
+Çq~5~qrq~4~kqq~4~qqkîâÚçÀòÎëkçækçÙ³kÚ´ßµGÙkÈ
+¹qqqqqqqÇq~4~qqqkîáÙß»qkÁÁÚßkGÙ³áÚØ¶³kµàÙ´#´k»Â
+ÀÍGqqGqqqqqqqqq~7~kqqkèâçææòÇÁìÇÇkkGÚ´ÛÚØkµ³»µÙßàß³GkíÂ
+`;
 const dec=s=>s.replace(/(.)~(\d+)~/g,(_,c,n)=>c.repeat(+n));
-const art=dec(ART).split("\n"),sh=dec(SHADE).split("\n");
+const art=dec(ART).split("\n"),col=dec(COLOR).split("\n");
 let html="";
 art.forEach((row,y)=>{
  [...row].forEach((ch,x)=>{
   if(ch===" "){html+=" ";return;}
-  const level=parseInt((sh[y]||"")[x]||"8",16);
-  const light=14+Math.pow(level/15,1.25)*82;
-  html+=`<span style="color:hsl(330,${95-level*3}%,${light}%);text-shadow:0 0 4px rgba(255,45,150,.45)">${ch}</span>`;
+  const idx=((col[y]||"").codePointAt(x)||35)-35;
+  const r=Math.floor(idx/36)*51,g=Math.floor(idx%36/6)*51,b=(idx%6)*51;
+  html+=`<span style="color:rgb(${r},${g},${b})">${ch}</span>`;
  });
  html+="\n";
 });
-document.getElementById("art").innerHTML=html;
+document.getElementById("art").innerHTML=
+ html.split("\n").map((r,i)=>`<div class="row" style="animation-delay:${i*0.04}s">${r||" "}</div>`).join("");
+setInterval(()=>{
+  const s=document.createElement("span");
+  s.className="sparkle";s.textContent="✦";
+  s.style.left=Math.random()*100+"vw";
+  s.style.top=(35+Math.random()*55)+"vh";
+  s.style.fontSize=(12+Math.random()*20)+"px";
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1800);
+},220);
+function burstHearts(x,y){
+  for(let i=0;i<18;i++){
+    const h=document.createElement("span");
+    h.className="burst";h.textContent="♥";
+    h.style.left=x+"px";h.style.top=y+"px";
+    h.style.fontSize=(14+Math.random()*22)+"px";
+    h.style.setProperty("--x",(Math.random()*320-160)+"px");
+    h.style.setProperty("--y",(Math.random()*320-200)+"px");
+    document.body.appendChild(h);setTimeout(()=>h.remove(),1100);
+  }
+}
+setTimeout(()=>burstHearts(innerWidth/2,innerHeight/2),3200);
+const sky=document.getElementById("sky"),ctx=sky.getContext("2d");
+let W,H,rockets=[],parts=[],nameParts=[],nameShown=false;
+function resize(){W=sky.width=innerWidth;H=sky.height=innerHeight;}
+resize();addEventListener("resize",resize);
+const colors=["#ff2d96","#ffd166","#4cc9f0","#80ff72","#c77dff","#ffffff"];
+function launch(){
+  rockets.push({x:80+Math.random()*(W-160),y:H,vy:-(11+Math.random()*4),
+    targetY:70+Math.random()*H*.25,c:colors[Math.floor(Math.random()*colors.length)]});
+}
+function explode(x,y,c){
+  for(let i=0;i<90;i++){
+    const a=Math.random()*Math.PI*2,s=1+Math.random()*5;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:70+Math.random()*40,c});
+  }
+}
+function showName(){
+  const off=document.createElement("canvas");
+  off.width=W;off.height=220;
+  const o=off.getContext("2d");
+  o.font="900 "+Math.min(150,W/5)+"px Arial";
+  o.textAlign="center";o.textBaseline="middle";
+  o.fillText("LEELA",W/2,110);
+  const data=o.getImageData(0,0,W,220).data;
+  nameParts=[];
+  for(let y=0;y<220;y+=5)for(let x=0;x<W;x+=5){
+    if(data[(y*W+x)*4+3]>128)
+      nameParts.push({x:W/2,y:120,tx:x,ty:y+25,c:colors[Math.floor(Math.random()*colors.length)]});
+  }
+  nameShown=true;
+}
+function animateSky(){
+  ctx.clearRect(0,0,W,H);
+  rockets=rockets.filter(r=>{
+    r.y+=r.vy;ctx.fillStyle=r.c;ctx.shadowBlur=18;ctx.shadowColor=r.c;
+    ctx.beginPath();ctx.arc(r.x,r.y,3,0,7);ctx.fill();
+    if(r.y<=r.targetY){explode(r.x,r.y,r.c);return false;}
+    return true;
+  });
+  parts=parts.filter(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;p.life--;
+    ctx.globalAlpha=Math.max(p.life/90,0);
+    ctx.fillStyle=p.c;ctx.shadowBlur=14;ctx.shadowColor=p.c;
+    ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,7);ctx.fill();
+    return p.life>0;
+  });
+  ctx.globalAlpha=1;
+  if(nameShown)nameParts.forEach(p=>{
+    p.x+=(p.tx-p.x)*.045;p.y+=(p.ty-p.y)*.045;
+    ctx.fillStyle=p.c;ctx.shadowBlur=16;ctx.shadowColor="#ff2d96";
+    ctx.beginPath();ctx.arc(p.x,p.y,2.6,0,7);ctx.fill();
+  });
+  requestAnimationFrame(animateSky);
+}
+animateSky();
+launch();setTimeout(launch,500);setTimeout(launch,1000);
+setTimeout(()=>{explode(W/2,120,"#ff2d96");showName();},2100);
+setInterval(launch,1400);
+addEventListener("click",e=>{
+  burstHearts(e.clientX,e.clientY);
+  explode(e.clientX,e.clientY,colors[Math.floor(Math.random()*colors.length)]);
+});
 </script></body></html>
